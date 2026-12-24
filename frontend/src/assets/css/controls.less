@@ -1,0 +1,74 @@
+/* 通用字重、间距和说明文字在此维护；组件皮肤由 theme token 拥有。 */
+button.ui-btn,
+a.ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  column-gap: 8px;
+  font-weight: 500;
+
+  &[data-variant='destructive'],
+  &.ui-danger {
+    font-weight: 600;
+  }
+
+  > .tabler-icon,
+  > .ui-icon,
+  > .ui-btn-loading-icon {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  // 图文间距统一由 gap 提供，避免与 控件 原生 margin 叠加。
+  > .ui-icon + span,
+  > span + .ui-icon {
+    margin-inline-start: 0;
+  }
+
+  &:not(.ui-btn-icon-only) > .ui-btn-loading-icon > .ui-icon.ui-icon-loading {
+    margin-inline-end: 0;
+  }
+}
+
+.ui-btn > span {
+  font-weight: inherit;
+}
+
+.ui-form-item-label > label {
+  font-weight: 500;
+}
+
+.ui-alert .ui-alert-description {
+  color: var(--gray-600);
+}
+
+.ui-modal .ui-modal-header {
+  margin-bottom: 16px;
+}
+
+.ui-modal .ui-modal-footer,
+.ui-modal .ui-modal-confirm-btns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+
+  .ui-btn + .ui-btn:not(.ui-dropdown-trigger) {
+    margin-inline-start: 0;
+  }
+}
+
+/* 暗色浮层不依赖阴影，细描边区分菜单与相邻表面。 */
+:root.dark {
+  .ui-switch:not(.ui-switch-checked) .ui-switch-inner-unchecked {
+    color: var(--gray-900);
+  }
+
+  .ui-select-dropdown,
+  .ui-dropdown-menu,
+  .ui-popover-inner {
+    outline: 1px solid var(--gray-200);
+  }
+}

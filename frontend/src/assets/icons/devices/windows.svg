@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 32 32">
+  <style>@media (prefers-color-scheme: dark) { svg { filter: invert(1) } }</style>
+  <defs>
+    <linearGradient id="graphite" x2=".35" y2="1">
+      <stop stop-color="#888"/><stop offset="1" stop-color="#222"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#999" stroke-width=".45">
+    <rect x="3" y="3" width="12" height="12" rx="1.1" fill="#888"/>
+    <rect x="17" y="3" width="12" height="12" rx="1.1" fill="url(#graphite)"/>
+    <rect x="3" y="17" width="12" height="12" rx="1.1" fill="#565656"/>
+    <rect x="17" y="17" width="12" height="12" rx="1.1" fill="#333"/>
+  </g>
+</svg>

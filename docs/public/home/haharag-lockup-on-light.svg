@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="395" viewBox="0 0 600 198" role="img" aria-labelledby="title">
+  <title id="title">hahaRag</title>
+  <g transform="translate(21 26) scale(1.1)">
+    <defs>
+      <linearGradient id="wing" x1="0" y1="0" x2=".82" y2="1">
+        <stop stop-color="#666"/><stop offset=".64" stop-color="#1b1b1b"/><stop offset="1" stop-color="#050505"/>
+      </linearGradient>
+      <linearGradient id="fold" x1=".2" y1="1" x2=".85" y2="0">
+        <stop stop-color="#888"/><stop offset="1" stop-color="#eee"/>
+      </linearGradient>
+    </defs>
+    <path fill="#767676" d="M46 37 67 4l2 47-17 19z"/>
+    <path fill="url(#wing)" d="M6 10 61 33l25 43-40-9z"/>
+    <path fill="url(#fold)" d="m6 10 55 23 25 43z"/>
+    <path fill="#484848" d="m46 67 40 9-57 45z"/>
+    <path fill="#111" d="m46 67-42 37 82-28zM61 63l36-34 26 6-19 10-18 31z"/>
+    <path fill="#aaa" d="m46 67 51-38-11 47z"/>
+    <path fill="#e4e4e4" d="M97 29l7 16 19-10z"/>
+  </g>
+  <text x="183" y="131" fill="#161616" font-family="system-ui,sans-serif" font-size="92" font-weight="750" textLength="388" lengthAdjust="spacingAndGlyphs">hahaRag</text>
+</svg>

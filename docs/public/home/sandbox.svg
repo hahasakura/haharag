@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" fill="none">
+  <defs>
+    <linearGradient id="paper" x2=".45" y2="1">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#c7c7c7"/>
+    </linearGradient>
+    <linearGradient id="graphite" x2=".82" y2=".9">
+      <stop stop-color="#878787"/><stop offset=".68" stop-color="#303030"/><stop offset="1" stop-color="#101010"/>
+    </linearGradient>
+    <linearGradient id="foil" x1="0" y1=".18" x2=".85" y2=".72">
+      <stop stop-color="#999"/><stop offset=".52" stop-color="#eee"/><stop offset="1" stop-color="#555"/>
+    </linearGradient>
+    <radialGradient id="shadow">
+      <stop stop-opacity=".22"/><stop offset="1" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="160" cy="280" rx="134" ry="21" fill="url(#shadow)"/>
+  <path d="m160 140 135 64-135 70-135-70Z" fill="url(#graphite)"/>
+  <path d="m25 204 135 70v15L25 219Z" fill="#888"/>
+  <path d="m295 204-135 70v15l135-70Z" fill="#222"/>
+  <g stroke="#777" stroke-width="2">
+    <path fill="url(#paper)" d="m160 22 100 51v123l-100 54-100-54V73Z"/>
+    <path d="m60 73 100 52 100-52" stroke="#888"/>
+    <path d="m260 73-100 52v125l100-54Z" fill="url(#graphite)"/>
+    <path d="m160 22 100 51-100 52L60 73Z" fill="url(#foil)"/>
+  </g>
+  <path d="M87 133l21 26-21 9m29 14 21 11" stroke="#161616" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M186 142l48-25m-48 51 48-25m-48 51 26-14" stroke="#eee" stroke-width="6" stroke-linecap="round"/>
+</svg>

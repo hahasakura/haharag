@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 128 128" role="img" aria-labelledby="bird-title bird-desc">
+  <title id="bird-title">hahaRag</title>
+  <desc id="bird-desc">杏橙色纸页折成一只向右上方飞翔的燕子</desc>
+  <path fill="#f08350" d="M46 37 67 4l2 47-17 19z"/>
+  <path fill="#c45c31" d="M6 10 61 33l25 43-40-9z"/>
+  <path fill="#ffc19a" d="m6 10 55 23 25 43z"/>
+  <path fill="#f08350" d="m46 67 40 9-57 45z"/>
+  <path fill="#c45c31" d="m46 67-42 37 82-28zM61 63l36-34 26 6-19 10-18 31z"/>
+  <path fill="#f08350" d="m46 67 51-38-11 47z"/>
+  <path fill="#ffc19a" d="M97 29l7 16 19-10z"/>
+</svg>

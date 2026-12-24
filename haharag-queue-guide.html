@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123938">
+<title>一条消息的旅程 · Haharag Agent 请求队列入门</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}
+:root{--ink:#183632;--sub:#4f6560;--teal:#106456;--paper:#f8f7f1;--line:#d1d9d0;--pale:#e6efe6;--warm:#ffe1b9;--dark:#123938;--serif:"Source Han Serif SC","Noto Serif CJK SC","Songti SC",SimSun,serif;--sans:"Inter","Microsoft YaHei","PingFang SC",system-ui,sans-serif;--mono:"IBM Plex Mono",Consolas,monospace}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.8 var(--sans)}a{color:var(--teal);text-underline-offset:4px}button{font:inherit;cursor:pointer}button,a,summary,input{touch-action:manipulation}button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #cb6b25;outline-offset:3px}
+.wrap{width:min(1180px,calc(100% - 80px));margin:auto}.mast{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:60px}.brand{display:flex;align-items:center;gap:11px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:650}.brand strong{font:750 23px/1 var(--sans);letter-spacing:-1.3px}.brand b{width:1px;height:16px;background:#a5b2a5}.mast nav{display:flex;gap:26px}.mast nav a{font-size:14px;text-decoration:none;color:var(--sub)}
+.hero{background:var(--dark);color:#f6f4e6;overflow:hidden}.hero .wrap{display:grid;grid-template-columns:1.14fr .86fr;align-items:center;gap:50px;padding-block:53px 52px}.kicker{font:650 13px/1.5 var(--sans);letter-spacing:.09em;color:var(--teal);margin:0 0 12px}.hero .kicker{color:#b7d9c4}.hero h1{font:650 clamp(40px,5.2vw,76px)/1.19 var(--serif);letter-spacing:-.04em;margin:0 0 19px}.hero h1 span{color:#f6cb97}.intro{max-width:40em;color:#d7e4dc;margin:0 0 21px;font-size:16px}.start,.primary,.normal{display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:8px 17px;border-radius:5px;border:1px solid transparent;text-decoration:none;font-weight:650;font-size:14px;min-height:41px}.start{background:#f7deb5;color:#1b3833}.primary{background:var(--teal);color:white}.normal{background:#fffef8;color:var(--ink);border-color:#bdcbbf}button:disabled{opacity:.45;cursor:default}
+.diagram{margin:0;padding:18px 22px 21px;border:1px solid #4a6b5f;border-radius:12px;background-color:#1a4540;background-image:radial-gradient(#47685b .8px,transparent .9px);background-size:13px 13px}.diagram figcaption{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#dceadf;font-size:14px;font-weight:650;margin-bottom:16px}.diagram small{font:12px var(--mono);color:#bfd7c9}.branch{border-left:2px solid #839e87;padding:0 0 0 16px;margin-left:5px}.branch+.branch{margin-top:12px}.branch strong{display:block;font-size:13px;line-height:1.4;margin-bottom:8px}.nodes{display:flex;align-items:center;gap:8px}.node{flex:1;background:#e2edda;color:#1a463a;border-radius:5px;padding:8px 12px;font-size:13px;line-height:1.5}.node b{display:block;font:700 14px/1.5 var(--mono)}.node.end{background:#f6d5a5}.node.future{background:#234942;color:#e0e8dc;border:1px dashed #93ae98}.nodes i{font-style:normal;color:#b0c9b5}
+.layout{display:grid;grid-template-columns:190px minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:start}.rail{position:sticky;top:22px;padding:35px 0}.rail h2{font:650 13px/1.5 var(--sans);color:var(--sub);margin:0 0 12px}.rail nav{display:grid;border-left:1px solid var(--line)}.rail a{display:block;padding:6px 12px;text-decoration:none;font-size:14px;color:var(--sub);border-left:3px solid transparent;margin-left:-1px}.rail a[aria-current]{border-color:var(--teal);font-weight:700;color:var(--teal);background:#e7eee5}.rail a:hover,.mast a:hover{text-decoration:underline}
+main{min-width:0;padding-bottom:40px}.lesson{padding:38px 0 34px;border-bottom:1px solid var(--line);scroll-margin-top:4px}.lesson>.kicker{margin-bottom:5px}.lesson h2{font:700 clamp(26px,3.1vw,39px)/1.35 var(--serif);letter-spacing:-.035em;margin:0 0 12px}.lesson h3{font-size:19px;margin:23px 0 7px;line-height:1.55}.lesson p{margin:8px 0 14px}.lead{color:var(--sub);max-width:51em}.lesson code{font: .94em var(--mono);overflow-wrap:anywhere;background:#eaf0e7;border-radius:3px;padding:1px 4px}.panel{background:#fffef9;border:1px solid var(--line);border-radius:10px;padding:21px 23px;margin-top:18px}.topline{display:flex;align-items:center;justify-content:space-between;gap:14px}.counter{font:700 13px var(--mono);color:var(--teal)}.meter{display:flex;gap:5px;margin:13px 0 18px}.meter span{height:4px;background:#dae1d7;border-radius:2px;flex:1}.meter .on{background:#318171}.step h3{font-size:23px;margin:0 0 4px}.step p{min-height:3.5em}.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.fact{background:#eff2e9;border-radius:6px;padding:10px 12px;line-height:1.5}.fact small{display:block;color:var(--sub);font-size:13px}.fact b{display:block;font:650 14px/1.65 var(--mono);overflow-wrap:anywhere}.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px}.note{padding:11px 15px;background:#f4e9d7;border-left:3px solid #bb7941;font-size:15px;border-radius:0 5px 5px 0}
+.definition{display:grid;grid-template-columns:minmax(120px,.9fr) minmax(0,3.2fr);gap:8px 16px;margin:0}.definition dt,.definition dd{margin:0;padding:9px 0;border-bottom:1px solid var(--line)}.definition dt{font-weight:700}.definition dd{color:#344d47}.word{font:650 .94em var(--mono)}.twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tile{padding:16px 18px;border:1px solid var(--line);border-radius:8px;background:#fffef8}.tile h3{margin:0 0 6px;font-size:17px}.tile p:last-child{margin-bottom:0}
+.switches{display:flex;align-items:center;gap:8px 19px;flex-wrap:wrap;margin:12px 0}.switches label{cursor:pointer;font-weight:600;font-size:14px}.switches input{accent-color:var(--teal);width:17px;height:17px;vertical-align:-3px;margin:0 4px 0 0}.qcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;list-style:none;padding:0;margin:14px 0}.qcards li{position:relative;border:1px solid var(--line);border-top:3px solid #82a899;background:#f0f4ec;border-radius:5px;padding:10px;line-height:1.45}.qcards b,.qcards span,.qcards small{display:block}.qcards b{font:700 18px var(--mono)}.qcards span{font:13px/1.9 var(--mono)}.qcards small{font-size:13px}.qcards .hold{border-top-color:#b37536;background:#f6eee1}
+.result{border-left:3px solid var(--teal);padding:8px 12px;background:var(--pale);margin-top:12px;font-size:15px}.fold{border-bottom:1px solid var(--line);padding:5px 0}.fold summary{cursor:pointer;font-weight:650;padding:7px 0;line-height:1.6}.fold p{padding-left:18px}.pathlist{padding-left:1.5em}.pathlist li{padding:3px 0 8px}.pathlist li::marker{font:700 14px var(--mono);color:var(--teal)}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#173c37;color:#ecf3e9;padding:17px;border-radius:7px;font:14px/1.65 var(--mono);margin:13px 0}pre code,.lesson pre code{background:none;color:inherit;padding:0}.src{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px 18px}.src a{display:block;font-weight:650}.src small{display:block;color:var(--sub);font-size:14px}.footer{padding:16px 0 36px;font-size:14px;color:var(--sub)}.footer .wrap{display:flex;justify-content:space-between;gap:10px}noscript p{background:#fff3cd;padding:12px}
+@media(max-width:870px){.wrap{width:calc(100% - 42px)}.hero .wrap{gap:24px}.layout{grid-template-columns:1fr}.rail{position:static;padding:16px 0 0}.rail h2{display:none}.rail nav{display:flex;flex-wrap:wrap;gap:2px;border:0}.rail a{font-size:13px;padding:4px 7px}.layout{gap:0}.diagram{padding:15px}.lesson{padding:29px 0}.hero h1{font-size:clamp(39px,6vw,55px)}}
+@media(max-width:640px){.wrap{width:calc(100% - 32px)}.mast{min-height:52px}.mast nav{gap:12px}.mast nav a,.brand{font-size:12px}.hero .wrap{grid-template-columns:1fr;padding-block:29px;gap:22px}.hero h1{font-size:clamp(38px,10vw,53px)}.hero .intro{font-size:15px}.panel{padding:16px 13px}.facts,.twocol,.src{grid-template-columns:1fr}.fact{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.definition{grid-template-columns:92px minmax(0,1fr);gap:3px 8px}.qcards{grid-template-columns:1fr 1fr}.topline{align-items:baseline}.step p{min-height:0}.footer .wrap{flex-wrap:wrap}.brand b,.mast nav a:first-child{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body id="top">
+<header class="wrap mast"><a class="brand" href="#top"><strong>Haharag</strong><b></b>Agent 开发手册</a><nav aria-label="快捷入口"><a href="#queue">队列实验</a><a href="#source">源码导读 ↘</a></nav></header>
+<div class="hero"><div class="wrap">
+<div><p class="kicker">系统入门课　/　请求队列</p><h1>一条消息，<br><span>怎样走到答案？</span></h1><p class="intro">你请 Agent 整理会议纪要。它还在读文件，你又补了一句“只列待办”。这两次发送会产生几条输入、几轮工作、几段执行？沿着这个例子，读懂 Haharag 的请求队列。</p><a class="start" href="#journey">开始逐步演示 <span aria-hidden="true">↓</span></a></div>
+<figure class="diagram"><figcaption>这段对话的执行记录 <small>Thread A</small></figcaption><div class="branch"><strong>第一轮 · 整理纪要，中途改为只列待办</strong><div class="nodes"><div class="node"><b>Run A</b>读完文件，让位</div><i aria-hidden="true">→</i><div class="node end"><b>Run B</b>按新要求交卷</div></div></div><div class="branch"><strong>下一轮 · 另起一项工作</strong><div class="nodes"><div class="node future"><b>Run C</b>处理排队的“再写一封邮件”</div></div></div></figure>
+</div></div>
+<div class="wrap layout"><aside class="rail"><h2>课程目录</h2><nav aria-label="课程目录">
+<a href="#journey" aria-current="location">跟着消息走</a><a href="#objects">读懂六个名字</a><a href="#queue">动手排一次队</a><a href="#handoff">观察安全接管</a><a href="#replay">重试与找回答案</a><a href="#recovery">等待、取消与恢复</a><a href="#source">回到真实源码</a><a href="#practice">检查你的理解</a></nav></aside>
+<main>
+<section class="lesson" id="journey"><p class="kicker">第一课 · 执行过程</p><h2>跟着同一条消息走</h2><p class="lead">这里有三个不同的问题：系统收到我说的话了吗？谁领走了它？这一轮给出了什么答案？点“下一步”，观察下面三栏的变化。为便于追踪，示例把实际 ID 简写为 I1、T1 和 A。</p>
+<div class="panel"><div class="topline"><strong>会议纪要 · 执行回放</strong><span class="counter" id="position">01 / 07</span></div><div id="meter" class="meter" aria-hidden="true"></div><div class="step" aria-live="polite" aria-atomic="true"><h3 id="step-title">你按下“发送”</h3><p id="step-copy">在已有会话里发送“请整理今天的会议纪要”。客户端为这一次提交准备一个幂等键，留着在请求超时时重试。</p><div class="facts"><div class="fact"><small>输入归属</small><b id="input-fact">尚未确认接收</b></div><div class="fact"><small>本轮工作</small><b id="turn-fact">尚未创建</b></div><div class="fact"><small>执行段</small><b id="run-fact">尚未创建</b></div></div></div><div class="actions"><button type="button" class="normal" id="prev" disabled>上一步</button><button type="button" class="primary" id="next">下一步 →</button></div></div>
+<noscript><p>完整顺序为发送 → 保存 Input 与回执 → 消费输入并创建 Turn、Run 和正式消息 → worker 领取 → 接收引导 → 同轮切换 Run → 最终结果绑定到新 Run。开启 JavaScript 可逐步操作演示。</p></noscript>
+<h3>为什么要分开记这三件事？</h3><p>假设服务刚收下会议纪要，worker 就重启了。数据库里有原文和回执，你仍能查到“收到了”。如果系统已经分配了执行段，还能用同一个 Run ID 再次通知 worker。等你刷新页面，它又能按这轮工作的 ID 找回答案。</p>
+<div class="twocol"><div class="tile"><h3>PostgreSQL 保存事实</h3><p>保存原始输入、回执、正式消息、Turn、Run 和执行进度快照。调度器决定给谁派活时，会锁住这段会话，让同时到达的调度操作依次作决定。</p></div><div class="tile"><h3>Redis / ARQ 通知执行</h3><p>数据库提交后，ARQ 经 Redis 把 Run ID 交给后台执行进程（worker）。Redis 也传递短期进度和取消信号。页面要确认最终结果时，读取持久记录。</p></div></div></section>
+
+<section class="lesson" id="objects"><p class="kicker">第二课 · 数据关系</p><h2>六个名字，各回答一个问题</h2>
+<dl class="definition"><dt>Thread<br>会话</dt><dd><strong>“我们在哪段对话里？”</strong> 公开接口称 Session。一段会话可以先后有多轮工作；同一用户、应用、Agent、会话内比较输入的排队顺序。</dd>
+<dt>Input<br>输入</dt><dd><strong>“用户这次交了什么？”</strong> 一次新的消息提交有一个稳定 ID，可含多条有序消息和提交级附件。排队时 <code>pending</code>，领取后 <code>consumed</code>，未领取时撤回则为 <code>cancelled</code>。</dd>
+<dt>Receipt<br>回执</dt><dd><strong>“服务器认得这次提交吗？”</strong> 记录幂等键、事件种类、意图指纹和当时的命令目标。对普通消息，它指向 Input。即使后来开始执行，原回执上的 Turn、Run 仍为空。</dd>
+<dt>Message<br>正式消息</dt><dd><strong>“哪句话进入了执行记录？”</strong> 领取时，Input 里的每条用户消息按原顺序各生成一条 Message，记下来源 Input、轮次和执行段。该 Input 的附件关联到它的最后一条用户消息。排队预览可以先显示原文。</dd>
+<dt>Turn<br>一轮工作</dt><dd><strong>“这项工作做完了吗？”</strong> 一轮可经历多段执行。<code>current_run_id</code> 指向当前执行段；成功交卷时，<code>result_run_id</code> 指向负责最终回答的顶层 Run。</dd>
+<dt>Run<br>一段执行</dt><dd><strong>“哪次执行做了这件事？”</strong> worker 领取 Run，调用模型和工具，记录输出和结局。同一 Run 可以调用多次工具；同一 Turn 也可以先后有 Run A、B。</dd></dl>
+<p class="note"><strong>顺着一条真实关系读。</strong> 输入 I2、I3 可以各有独立的回执，却在同一次领取时都指向 Run B。B 属于 T1。要回答“哪一段用过 I2”，从 I2 查；要回答“T1 最终说了什么”，从 T1 的结果指针查。</p></section>
+
+<section class="lesson" id="queue"><p class="kicker">第三课 · 调度规则</p><h2>动手排一次队</h2><p>“再写一封邮件”是另一件事，适合用 <code>follow_up</code> 留给下一轮。“纪要只列待办”改变的是手头这项工作，适合用 <code>steer</code> 在安全时机接进来。两种提交都会先得到独立的 Input。</p>
+<div class="panel"><div class="topline"><strong>队列实验 · 预测下一批</strong></div><p>假定会话此刻空闲、队列已启用，四条输入都已接收。数字是数据库接收序号。先猜哪几条可以一起领，再查看结果。</p>
+<div class="switches"><label><input type="checkbox" id="ready">103 的附件已就绪</label><label><input type="checkbox" id="promote">把 101 转为引导</label></div>
+<ol class="qcards" id="qcards" aria-label="当前领取顺序"></ol><button type="button" class="primary" id="reveal">查看本次领取</button><div class="result" id="qresult" role="status">先看队头，再沿队列找第一个必须停下的位置。</div></div>
+<h3>把实验里的现象翻译成规则</h3><ol class="pathlist"><li><strong>先分优先级，再看接收顺序。</strong> 常规队列先排 steer，每一类内部按 <code>received_seq</code> 从小到大排列。FIFO 就是先到先领；对于 follow_up，每轮只领取一条。</li><li><strong>从队头连续取。</strong> 一批 steer 只取从头开始、附件都就绪的部分，遇到第一条未就绪就停，不跳过它去领后面的输入。若第一条就卡住，本次领取零条。系统也不会专门等更多 steer 来凑批。</li><li><strong>转为引导会保留原序号。</strong> <code>promote</code> 改的是指定 pending Input 的种类。它的 ID、原文、附件和序号都保留。已经领取、已经取消、附件未就绪或 Turn 正在等待、取消清理时，会拒绝新的提升请求。</li></ol>
+<p class="note"><strong>界面和 API 的默认行为。</strong> 网页的普通“发送”明确传入 <code>follow_up</code>，“引导”传入 <code>steer</code>。直接调用 API 且省略 mode 时，空闲默认 follow_up，运行中默认 steer。协作等待仅接受 FIFO 排队；人工等待的处理见第六课。</p></section>
+
+<section class="lesson" id="handoff"><p class="kicker">第四课 · 运行中改要求</p><h2>工具还在读文件，这时点“引导”会怎样？</h2>
+<ol class="pathlist"><li><strong>先记下新要求。</strong> “只列待办”成为新的 pending steer。它尚未绑定目标 Turn。假设原来的 T1 仍在运行，Run A 正并行读取两份文件。</li>
+<li><strong>让这批工具收尾。</strong> 已经发出的工具调用继续。工具结果与 LangGraph 的 checkpoint（保存下来的图执行进度）落稳后，在下一次模型调用前检查就绪引导。若模型这一轮没有请求工具，模型返回后也有一次检查。</li>
+<li><strong>结算时再确认。</strong> 中间件发现引导，只是让执行图走向边界。结算事务重新确认当前 Run、执行所有权和就绪队头；条件仍满足时，才把 A 记为 <code>yielded</code>，在同一 T1 创建 B 并消费引导。B 沿用当前执行配置。</li>
+<li><strong>新的一段接着工作。</strong> 提交并确认旧段必要清理后投递 B。它沿用会话已保存的进度，结合“只列待办”继续。B 正常完成后，T1 的结果才指向 B 的输出。</li></ol>
+<details class="fold"><summary>如果我在接管前又撤回了引导呢？</summary><p>若模型调用前已让位，但结算时复查发现就绪引导已消失，原 owner 可让 A 从 checkpoint 继续。若无工具的模型轮次已经完成，则可以正常结算。这个二次检查避免凭一条已经撤回的输入新开执行段。</p></details>
+<details class="fold"><summary>等附件时，原 Turn 已经做完了呢？</summary><p>pending steer 还在会话队列里。等它具备领取条件时，若会话已空闲，它可以作为优先输入开启下一轮。因此“引导”表达优先级与切入时机，提交时不会预先锁死一个 Turn。</p></details></section>
+
+<section class="lesson" id="replay"><p class="kicker">第五课 · 客户端视角</p><h2>网络超时了，怎样知道那句话发出去没有？</h2>
+<p>假设你点了一次“发送”，服务器已经保存 I1，响应却丢在半路。客户端只知道自己没收到回音。此时另发一条相同文字，可能会多出一份工作。所以客户端在第一次发出前就要为这次操作保存 <code>Idempotency-Key</code>，例如 <code>meeting-01</code>，重试沿用原键。</p>
+<div class="twocol"><div class="tile"><h3>原键 + 原意图</h3><p>在同一用户、应用和会话内，重发原请求会得到原回执和同一个 Input ID。服务端比对事件种类与规范化请求的指纹；并发时会在锁定会话后复查，数据库还约束键的唯一性。</p></div>
+<div class="tile"><h3>换内容，或换键</h3><p>沿用原键却把“整理纪要”改成“发邮件”，或改变模式、附件列表，会收到 <code>409</code> 冲突。用新键再交同一句话，则是一次新的提交。Receipt 保护的是接收这一环，外部工具是否已经操作成功要另外核对。</p></div></div>
+<details class="fold"><summary>看看“发送会议纪要”在接口上长什么样</summary><p>已有会话的客户端向 <code>POST /api/v1/agents/sessions/{session_id}/events</code> 提交下面的正文，请求头携带身份凭据和 <code>Idempotency-Key: meeting-01</code>。模式放在事件的 <code>haharag.mode</code> 里。</p>
+<pre><code>{
+  "events": [{
+    "type": "agent.session.input.message",
+    "input": [{
+      "role": "user",
+      "content": [{"type": "input_text", "text": "请整理今天的会议纪要"}]
+    }],
+    "haharag": {"mode": "follow_up"}
+  }]
+}</code></pre><p>响应为 <code>202 Accepted</code>。下面摘出四个回执字段，ID 已简写。试着想一想，光看这张回执，你能判断 I1 现在还在排队吗？</p>
+<pre><code>{"status":"accepted", "input_id":"I1", "turn_id":null, "run_id":null}</code></pre></details>
+<h3>从一次提交找到自己的答案</h3><p>以下均在已有会话中，地址前缀为 <code>/api/v1/agents/sessions/{session_id}</code>。三个读取动作各回答一个问题。</p>
+<ol class="pathlist"><li><strong>按键查回执。</strong> <code>GET /receipt?idempotency_key=meeting-01</code>。拿到 <code>input_id</code> 就能继续。若暂时查不到，可以按原键、原内容重发 <code>POST /events</code>。</li>
+<li><strong>按输入查去向。</strong> <code>GET /inputs/{input_id}</code>。<code>pending</code> 时可查附件是否就绪；<code>cancelled</code> 表示这条输入在领取前已撤回；<code>consumed</code> 时读此处的 <code>turn_id</code> 和 <code>run_id</code>。公开字段 <code>run_id</code> 对应数据库的 <code>consumed_run_id</code>。</li>
+<li><strong>按轮次读结果。</strong> <code>GET /turns/{turn_id}</code>。成功完成后，读这轮的 <code>haharag.output</code>。其归属沿 <code>haharag.result_run_id → Run.output_message_id</code> 确定。I1 最初由 A 消费，最终回答仍可能由同轮后来的 B 产出。</li></ol>
+<p class="note"><strong>接口里的状态怎样读？</strong> 回放用的是数据库里的 Turn 状态。公开接口中，本轮已建、当前 Run 尚待执行时显示 <code>queued</code>；执行中、等待协作或正在取消清理时显示 <code>in_progress</code>；需要你回答或审批时显示 <code>requires_action</code>。成功终态是 <code>completed</code>。</p>
+<details class="fold"><summary>页面上的字是逐个冒出来的，刷新后如何接上？</summary><p>SSE 是服务器向浏览器连续推送事件的连接。<code>GET /events</code> 订阅整段会话。客户端保存最后成功处理的事件游标，用 <code>Last-Event-ID</code> 续订。若短期记录已过期并收到 <code>haharag.session.resync</code>，就重读目标 Turn、分页读取 <code>/turns/{turn_id}/items</code>，再合并后续事件。正文显示完、连接结束、某个 Run 让位，都不足以判定目标 Turn 成功。</p></details>
+</section>
+
+<section class="lesson" id="recovery"><p class="kicker">第六课 · 队列停下来时</p><h2>先看谁在等，再决定下一步</h2>
+<dl class="definition"><dt>等你回答<br>或审批</dt><dd>Run 记录为 <code>interrupted</code>，Turn 记录为 <code>waiting</code>。之前排队的输入保留，新普通消息会被拒绝。需要针对本轮的 <code>turn_id</code> 和 <code>waitpoint_id</code> 提交结构化回答或审批，系统才会在同一轮新建执行段。</dd>
+<dt>等协作成员</dt><dd>同样是等待，但允许新的 <code>follow_up</code> 排队；<code>steer</code> 和“转为引导”会被拒绝。放进队列的补充消息要等后续领取。</dd>
+<dt>撤回待办</dt><dd>指定 <code>input_id</code> 取消一条 pending Input。原文仍可查，这条输入不会生成正式 Message；其他待办和正在执行的 Run 各自保有原来的状态。</dd>
+<dt>停止当前轮</dt><dd>取消目标是 Turn。进入 <code>cancelling</code> 后等待执行停止和必要清理；有剩余待办时暂停队列，队列为空则无需暂停。清理结束后，本轮为 <code>cancelled</code>。</dd>
+<dt>恢复积压</dt><dd>当前轮结束后点“继续队列”，从原优先队头取。若改为主动发送一条新的公开消息，目标队列可解除暂停，这条恢复消息优先单独执行，成功后继续原待办。仅提升优先级和重放旧请求都不会解除暂停。</dd></dl>
+<h3>worker 失联，系统能再试一次吗？</h3><p>先确定它有没有拿到执行权。这里的 <strong>lease（租约）</strong> 是 worker 本次尝试的限时执行权；心跳会定期延长它。用这个界线可以区分两种看起来都像“卡住”的情况。</p>
+<div class="twocol"><div class="tile"><h3>已建 Run，投递失败</h3><p>数据库已有 <code>pending</code> Run。恢复扫描核对会话和当前执行段后，可以再次投递<strong>同一个 Run ID</strong>。worker 取得执行权后才真正开始干活。</p></div><div class="tile"><h3>已执行，租约过期</h3><p>对过期的 <code>running</code> 或 <code>cancel_requested</code> Run，系统记下 <code>failed / worker_lease_expired</code>。例如工具可能已经发过邮件，这时应先核对发送记录；执行权丢失无法证明邮件也被撤回。</p></div></div></section>
+
+<section class="lesson" id="source"><p class="kicker">第七课 · 源码导读</p><h2>带着一个问题打开一个文件</h2><p>初读只追这条线：<strong>接收 → 领取 → 接管 → 取结果</strong>。下面的函数名可在文件中搜索，文件链接相对本教程所在的仓库根目录。</p>
+<ol class="pathlist"><li><strong>谁决定这次发送的模式？</strong> 先看输入框的 <code>handleSend</code>，再看后端 <code>accept_locked</code>。找到两处默认值后，你就能解释网页操作和直接调用接口的区别。 <a href="frontend/src/modules/session/ui/AgentInputArea.vue">输入框</a> · <a href="backend/haharag/modules/agents/services/inputs.py">输入接收</a></li>
+<li><strong>哪些输入会成为正式消息？</strong> 在 <code>ready_batch</code> 找出三个停止点：遇到未就绪输入、已有批次且下一条不是引导、刚加入的是普通输入或恢复消息。留意哪次是先加入再停。再看 <code>consume</code> 怎样写入来源与归属，以及 <code>claim_next_input</code> 如何把这次消费与建 Turn、Run 放进同一事务。 <a href="backend/haharag/modules/agents/repositories/input.py">批次与消息</a> · <a href="backend/haharag/modules/agents/services/scheduler.py">调度与投递</a></li>
+<li><strong>哪一步真正把 A 换成 B？</strong> 从 <code>abefore_model</code> 的检查，追到 <code>settle_checkpoint</code> 写入 yielded 的分支，再看 <code>_consume_steer</code> 传给 <code>create_turn_run</code> 的来源。当前实现中，引导接续段的 <code>run_type</code> 是 <code>chat</code>，<code>resume_from_run_id</code> 指回 A；按 Thread 保存的 checkpoint 帮 B 接着走。 <a href="backend/haharag/modules/agents/runtime/middlewares/steer.py">检查边界</a> · <a href="backend/haharag/modules/agents/services/run_lifecycle.py">结算</a> · <a href="backend/haharag/modules/agents/services/run_creation.py">建段</a></li>
+<li><strong>怎样证明答案没有串到另一轮？</strong> 结果归属测试在同一 Thread 放入两轮工作，第二轮里还有一段已经让位的 Run。找出请求的是哪一轮，再看测试为什么明确断言返回 <code>second output</code>。 <a href="backend/test/integration/api/test_turn_result_causality.py">阅读结果归属测试</a></li></ol>
+<details class="fold"><summary>展开协议、控制操作和真实场景的阅读入口</summary><div class="src">
+<div><a href="docs/mechanisms/agent-request-queue.md">队列机制说明</a><small>完整状态、恢复优先级与附件规则</small></div><div><a href="docs/advanced/agents-public-api.md">公开 API</a><small>消息请求、回执、Turn 与 SSE 示例</small></div>
+<div><a href="backend/haharag/modules/agents/services/threads.py">控制操作</a><small>promote_input、cancel_input、continue_queue</small></div><div><a href="backend/haharag/modules/agents/receipts.py">幂等校验</a><small>require_receipt_replay 对照意图和事件类型</small></div>
+<div><a href="backend/test/integration/services/test_receipt_replay.py">同键重试案例</a><small>相同请求重放，改变意图触发冲突</small></div><div><a href="backend/test/integration/services/test_steer_checkpoint_boundary.py">并行工具接管案例</a><small>两项工具完成，接续段读取数据库中的 checkpoint</small></div>
+<div><a href="backend/test/integration/services/test_agent_dispatch_receipts.py">投递失败案例</a><small>发送通知失败后仍可查回执，恢复时复用 Run</small></div><div><a href="backend/test/integration/services/test_agent_stop_recovery.py">暂停恢复案例</a><small>新提交的恢复消息如何排在旧引导之前</small></div>
+</div></details></section>
+
+<section class="lesson" id="practice"><p class="kicker">课后练习</p><h2>用三次判断串起整条链路</h2><p>先说出自己的判断，再展开核对理由。</p>
+<details class="fold"><summary>① 回执里 turn_id 为空，同时队列预览里有原文。我的消息丢了吗？</summary><p>已经收到。回执保存“这次收下什么”；接收和领取是两个时刻。用回执里的 input_id 读 Input 才能知道它现在是 pending、consumed 还是 cancelled。普通消息即使已消费，原回执也不会补填 Turn ID。</p></details>
+<details class="fold"><summary>② A 正在读文件。我先普通发送“再写邮件”，再点“引导”发送“纪要只列待办”。谁先执行？</summary><p>假设引导就绪且结算时 T1 仍在运行，它优先。当前工具批次收尾，A 让位给 B，B 在 T1 内按新要求产出待办。普通发送的邮件任务保留在 FIFO 队列，等 T1 结束且可调度时，另起 T2。</p></details>
+<details class="fold"><summary>③ 页面断线后，我看到 A 已 yielded，隔壁一轮也有回答。如何找回这份纪要？</summary><p>用提交时的键取回执，再由 I1 查询自己的 turn_id。读取该 Turn；若仍在运行就继续观察，成功完成后读它的 haharag.output。在本例中结果指向 B 的输出，A 是最早消费 I1 的执行段，另一轮的回答另有归属。</p></details></section>
+</main></div><footer class="footer"><div class="wrap"><span>Haharag · 请求队列入门　｜　源码版本 a682382c</span><a href="#top">返回开头 ↑</a></div></footer>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const steps = [
+  ["你按下“发送”","在已有会话里发送“请整理今天的会议纪要”。客户端为这一次提交准备一个幂等键，留着在请求超时时重试。","尚未确认接收","尚未创建","尚未创建"],
+  ["服务器收下原文，写回执","接收事务一起保存原始 Input I1 和 Receipt。此刻只有排队输入；你已经可以凭原键查询回执。正式用户 Message 要等领取时才生成。","I1 · pending","尚未创建","尚未创建"],
+  ["调度器领取 I1","当前会话空闲、队列启用、附件就绪。调度器锁住会话，在一个事务中创建 T1、Run A、正式 Message，并把 I1 绑定到 A。提交后才通知 worker。","I1 → A · consumed","T1 · running","A · pending"],
+  ["后台进程开始读文件","worker 拿到 A 的执行租约，开始调用模型和工具，并用心跳续租。I1 已消费，T1 还在运行。输入状态只能告诉你它被谁领走了。","I1 → A · consumed","T1 · running","A · running"],
+  ["你点击“引导”，补充新要求","“只列待办”以独立的 Input I2 和回执进入队列。此刻 A 正在读文件，工具继续执行。I2 的到达和 A 的让位发生在不同的时刻。","I1 → A；I2 · pending","T1 · running","A · running"],
+  ["A 让位，同一轮换成 B","工具批次收尾，进度已保存。结算时确认 I2 就绪，A 记为 yielded；同一事务创建 B 并由它消费 I2。旧段清理后投递 B。此时 T1 的当前段已经换了。","I1 → A；I2 → B","T1 · running","A yielded → B pending"],
+  ["B 给出待办清单，T1 完成","B 接过上下文，完成“只列待办”的纪要。T1.result_run_id 指向 B，B.output_message_id 指向它自己的回答。现在即使关掉页面，也能按 T1 找回这份结果。","I1 → A；I2 → B","T1 · completed","B · completed"]
+];
+let step = 0;
+const meterBars = steps.map(() => byId("meter").appendChild(document.createElement("span")));
+function showStep(index) {
+  step = index;
+  const ids = ["step-title","step-copy","input-fact","turn-fact","run-fact"];
+  ids.forEach((id,i) => { byId(id).textContent = steps[step][i]; });
+  byId("position").textContent = String(step+1).padStart(2,"0") + " / 07";
+  meterBars.forEach((bar,i) => bar.classList.toggle("on",i <= step));
+  byId("prev").disabled = step === 0;
+  byId("next").textContent = step === steps.length-1 ? "从头回放 ↺" : "下一步 →";
+}
+byId("prev").addEventListener("click",() => showStep(Math.max(0,step-1)));
+byId("next").addEventListener("click",() => showStep((step+1) % steps.length));
+showStep(0);
+
+const examples = [[101,"按负责人分组"],[102,"只列待办"],[103,"参考附表"],[104,"标出截止日"]];
+function queueOrder() {
+  const promoted = byId("promote").checked;
+  const fileReady = byId("ready").checked;
+  return examples.map(([seq,label]) => ({
+    seq, label, steer: seq !== 101 || promoted, ready: seq !== 103 || fileReady
+  })).sort((a,b) => Number(b.steer)-Number(a.steer) || a.seq-b.seq);
+}
+function drawQueue() {
+  const list = byId("qcards");
+  list.replaceChildren();
+  for (const item of queueOrder()) {
+    const card = document.createElement("li");
+    if (!item.ready) card.className = "hold";
+    for (const [tag,value] of [["b",item.seq],["small",item.label],["span",item.steer ? "steer":"follow_up"],["small",item.ready ? "✓ 就绪":"… 附件准备中"]]) {
+      const element = document.createElement(tag);
+      element.textContent = value;
+      card.appendChild(element);
+    }
+    list.appendChild(card);
+  }
+  byId("qresult").textContent = "先看队头，再沿队列找第一个必须停下的位置。";
+}
+byId("promote").addEventListener("change",drawQueue);
+byId("ready").addEventListener("change",drawQueue);
+byId("reveal").addEventListener("click",() => {
+  const batch = [];
+  let reason = "已经走到队尾。";
+  for (const item of queueOrder()) {
+    if (!item.ready) { reason = item.seq + " 的附件仍在准备，即使后面的输入就绪也要等。"; break; }
+    if (batch.length && !item.steer) { reason = item.seq + " 是 follow_up，留给下一轮单独领取。"; break; }
+    batch.push(item.seq);
+    if (!item.steer) { reason = "follow_up 每次只领一条。"; break; }
+  }
+  byId("qresult").textContent = "本次领取 " + batch.join("、") + "，共 " + batch.length + " 条。" + reason;
+});
+drawQueue();
+
+const links = Array.from(document.querySelectorAll(".rail nav a"));
+const sections = links.map(link => document.querySelector(link.hash));
+function markSection() {
+  let index = 0;
+  sections.forEach((section,i) => { if (section.getBoundingClientRect().top < 115) index = i; });
+  if (Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight) index = links.length-1;
+  links.forEach((link,i) => {
+    if (index === i) link.setAttribute("aria-current","location");
+    else link.removeAttribute("aria-current");
+  });
+}
+window.addEventListener("scroll",markSection,{passive:true});
+markSection();
+</script>
+</body>
+</html>

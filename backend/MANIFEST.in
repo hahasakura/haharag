@@ -1,0 +1,4 @@
+recursive-include haharag/modules/system/static *.txt *.yaml
+recursive-include haharag/modules/extensions/skills *.md
+graft haharag/modules/extensions/skills/builtin
+global-exclude *.py[cod]

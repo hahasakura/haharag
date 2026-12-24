@@ -1,0 +1,40 @@
+/* 产品与文档站共用浅深色按钮和主题色。 */
+@import url('../../../frontend/src/assets/css/base.css');
+@import url('../../../frontend/src/assets/css/base.dark.css');
+
+:root,
+:root.dark {
+  --vp-c-brand-1: var(--main-700);
+  --vp-c-brand-2: var(--main-600);
+  --vp-c-brand-3: var(--main-color);
+  --vp-c-brand-soft: var(--main-50);
+  --vp-button-brand-text: var(--color-on-primary);
+  --vp-button-brand-bg: var(--main-color);
+  --vp-button-brand-hover-text: var(--color-on-primary);
+  --vp-button-brand-hover-bg: var(--main-600);
+  --vp-button-brand-active-text: var(--color-on-primary);
+  --vp-button-brand-active-bg: var(--main-500);
+  --vp-c-tip-1: var(--main-700);
+  --vp-c-tip-2: var(--main-300);
+  --vp-c-tip-3: var(--main-100);
+  --vp-c-tip-soft: var(--main-30);
+  --vp-c-bg: var(--landing-bg);
+  --vp-c-bg-alt: var(--landing-surface);
+  --vp-c-bg-soft: var(--gray-50);
+  --vp-c-bg-elv: var(--gray-0);
+  --vp-c-text-1: var(--landing-title);
+  --vp-c-text-2: var(--landing-text-secondary);
+  --vp-c-text-3: var(--landing-text-tertiary);
+  --vp-c-divider: var(--landing-border);
+  --vp-c-border: var(--gray-200);
+  --vp-c-default-1: var(--gray-800);
+  --vp-c-default-2: var(--gray-200);
+  --vp-c-default-3: var(--gray-100);
+  --vp-c-default-soft: var(--gray-50);
+}
+
+/* 为导航标识预留稳定方形空间，避免首次绘制时发生尺寸推断。 */
+.VPNavBarTitle .logo {
+  width: var(--vp-nav-logo-height);
+  height: var(--vp-nav-logo-height);
+}
